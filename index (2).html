@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Phone Book — Chakra E-Trans</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0a4d40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Driver Book">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#0b1f1c;
+    --paper:#f6f8f7;
+    --panel:#ffffff;
+    --line:#dde5e2;
+    --teal:#0f6e5c;
+    --teal-dark:#0a4d40;
+    --teal-tint:#e4f2ee;
+    --amber:#c9821a;
+    --amber-tint:#fbf0dd;
+    --grey:#8a9791;
+    --danger:#b3412e;
+    --danger-tint:#f7e9e5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    min-height:100vh;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--teal-dark);
+    color:#eef7f4;
+    padding:22px 18px 68px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.10), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9fd6c6;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#4fe3b8;box-shadow:0 0 0 3px rgba(79,227,184,.25);}
+  h1{
+    margin:8px 0 2px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .sub{
+    font-size:13.5px;
+    color:#bcded4;
+    margin:0;
+  }
+
+  /* ---------- search card (overlaps header) ---------- */
+  .search-wrap{
+    max-width:760px;
+    margin:-46px auto 0;
+    padding:0 14px;
+    position:relative;
+    z-index:5;
+  }
+  .search-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 10px 26px -12px rgba(10,40,33,.28);
+    padding:12px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .search-card svg{flex:0 0 auto; color:var(--grey);}
+  .search-card input{
+    border:none;
+    outline:none;
+    flex:1;
+    font-family:'Manrope',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    background:transparent;
+    min-width:0;
+  }
+  .search-card input::placeholder{color:#a7b3ae;}
+  .clear-btn{
+    border:none;
+    background:var(--paper);
+    color:var(--grey);
+    width:26px;height:26px;
+    border-radius:50%;
+    font-size:14px;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+  }
+  .clear-btn.show{display:flex;}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    max-width:760px;
+    margin:14px auto 0;
+    padding:0 14px;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    font-weight:500;
+    letter-spacing:.01em;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:#5b6b65;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    white-space:nowrap;
+    transition:background .12s,color .12s,border-color .12s;
+  }
+  .tab .n{
+    font-weight:700;
+    background:var(--paper);
+    padding:1px 6px;
+    border-radius:999px;
+    font-size:11px;
+  }
+  .tab.active{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .tab.active .n{background:rgba(255,255,255,.22); color:#fff;}
+
+  /* ---------- list ---------- */
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:14px 14px 60px;
+  }
+  .count-row{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--grey);
+    padding:4px 4px 10px;
+    letter-spacing:.03em;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 12px 12px 14px;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .avatar{
+    flex:0 0 auto;
+    width:40px;height:40px;
+    border-radius:10px;
+    background:var(--teal-tint);
+    color:var(--teal-dark);
+    font-weight:700;
+    font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    letter-spacing:.02em;
+  }
+  .info{flex:1; min-width:0;}
+  .name{
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .meta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:#6c7a75;
+    margin-top:2px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .meta .mob{color:var(--teal-dark); font-weight:600;}
+  .badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.05em;
+    padding:2px 7px;
+    border-radius:999px;
+    text-transform:uppercase;
+  }
+  .badge.active{background:var(--teal-tint); color:var(--teal-dark);}
+  .badge.inactive{background:var(--amber-tint); color:var(--amber);}
+  .badge.terminated{background:var(--danger-tint); color:var(--danger);}
+  .badge.others{background:#eee; color:#777;}
+
+  .actions{
+    flex:0 0 auto;
+    display:flex;
+    gap:8px;
+  }
+  .call-btn{
+    width:42px;height:42px;
+    border-radius:50%;
+    background:var(--teal);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    text-decoration:none;
+    box-shadow:0 4px 10px -4px rgba(15,110,92,.55);
+    transition:transform .1s, background .12s;
+  }
+  .call-btn:active{transform:scale(.92); background:var(--teal-dark);}
+  .whatsapp-btn{
+    width:42px;height:42px;
+    border-radius:50%;
+    background:#25D366;
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    text-decoration:none;
+    box-shadow:0 4px 10px -4px rgba(37,211,102,.55);
+    transition:transform .1s, background .12s;
+  }
+  .whatsapp-btn:active{transform:scale(.92); background:#1eb857;}
+
+  .empty{
+    text-align:center;
+    padding:70px 20px;
+    color:var(--grey);
+  }
+  .empty svg{opacity:.4; margin-bottom:10px;}
+  .empty p{margin:0; font-size:14px;}
+
+  @media (max-width:420px){
+    h1{font-size:22px;}
+    .name{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"><span class="dot"></span> CHAKRA E-TRANS &middot; DEPOT DIRECTORY</div>
+  <h1>Driver Phone Book</h1>
+  <p class="sub">Search by name, phone number or driver ID. Tap the call button to dial.</p>
+</header>
+
+<div class="search-wrap">
+  <div class="search-card">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <input id="searchInput" type="text" placeholder="Search name, phone number or driver ID..." autocomplete="off">
+    <button class="clear-btn" id="clearBtn" title="Clear">&times;</button>
+  </div>
+</div>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <div class="count-row" id="countRow"></div>
+  <div id="list"></div>
+</main>
+
+<script>
+const DRIVERS = [{"id": "30321", "name": "BOINI RAVINDER", "designation": "Driver", "doj": "05-08-2024", "mobile": "9705031094", "status": "IN-ACTIVE"}, {"id": "30322", "name": "KAMPELLI RAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9160634358", "status": "TERMINATE"}, {"id": "30323", "name": "GANGADHARA SRINIVAS", "designation": "Driver", "doj": "29-09-2024", "mobile": "9704750325", "status": "ACTIVE"}, {"id": "30324", "name": "THOTAPALLI RAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9652062710", "status": "IN-ACTIVE"}, {"id": "30325", "name": "CHEVULAMADDI MAHESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9701700923", "status": "IN-ACTIVE"}, {"id": "30326", "name": "VADDEPALLY MAHESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7675872359", "status": "IN-ACTIVE"}, {"id": "30327", "name": "BATHINI RAJENDRA PRASAD", "designation": "Driver", "doj": "29-09-2024", "mobile": "9032403736", "status": "IN-ACTIVE"}, {"id": "30328", "name": "PABBATHI SAMPATH REDDY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9989442350", "status": "IN-ACTIVE"}, {"id": "30329", "name": "SRIKANTH BANDELA", "designation": "Driver", "doj": "29-09-2024", "mobile": "9492211309", "status": "IN-ACTIVE"}, {"id": "30330", "name": "MAVURAPU KOTESHWAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "7702366839", "status": "ACTIVE"}, {"id": "30331", "name": "GADAPA YADAGIRI", "designation": "Driver", "doj": "29-09-2024", "mobile": "9908781136", "status": "ACTIVE"}, {"id": "30332", "name": "LINGALA SANTHOSH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9502336143", "status": "RESIGNED"}, {"id": "30333", "name": "GOLLASHETTY RAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "8500681239", "status": "RESIGNED"}, {"id": "30334", "name": "KALUVALA SANTHOSH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9000344976", "status": "ACTIVE"}, {"id": "30335", "name": "PONNALA RAJU KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "8019348041", "status": "IN-ACTIVE"}, {"id": "30336", "name": "BANDI ANIL KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "7893187632", "status": "IN-ACTIVE"}, {"id": "30337", "name": "KANAGANDLA BABU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9989805434", "status": "IN-ACTIVE"}, {"id": "30338", "name": "ORAGANTI JAYAKAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "8074040487", "status": "IN-ACTIVE"}, {"id": "30339", "name": "AMISHETTY SREENIVAS", "designation": "Driver", "doj": "29-09-2024", "mobile": "9492727642", "status": "TERMINATE"}, {"id": "30340", "name": "MATHANGI VENKATESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9963609363", "status": "IN-ACTIVE"}, {"id": "30341", "name": "RAMAGIRI SRINIVAS", "designation": "Driver", "doj": "29-09-2024", "mobile": "8374356344", "status": "IN-ACTIVE"}, {"id": "30342", "name": "LINGALA RAJENDAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "8497923623", "status": "ACTIVE"}, {"id": "30343", "name": "THATIPELLI VINAY", "designation": "Driver", "doj": "29-09-2024", "mobile": "6305347829", "status": "KP DPO"}, {"id": "30344", "name": "UDARI RAMMURTHY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9666880188", "status": "ACTIVE"}, {"id": "30345", "name": "Thumma Laxmaiah", "designation": "Driver", "doj": "29-09-2024", "mobile": "9550653783", "status": "ACTIVE"}, {"id": "30346", "name": "MUKKISA SATHYAPAL REDDY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9346828070", "status": "ACTIVE"}, {"id": "30347", "name": "PONNALA NAGARAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9701672059", "status": "IN-ACTIVE"}, {"id": "30348", "name": "MARAPALLI RAMESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9704090764", "status": "IN-ACTIVE"}, {"id": "30349", "name": "GUGULOTH RAMESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7702364035", "status": "ACTIVE"}, {"id": "30350", "name": "BHUKYA BALARAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9951646055", "status": "ACTIVE"}, {"id": "30351", "name": "DUMBALA CHANDU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9502018236", "status": "IN-ACTIVE"}, {"id": "30352", "name": "ALTATI RAJESH", "designation": "Driver", "doj": "01-01-2025", "mobile": "7013714195", "status": "IN-ACTIVE"}, {"id": "30353", "name": "SUNKAPAKA KIRAN KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "9550494924", "status": "IN-ACTIVE"}, {"id": "30354", "name": "JATANGI GANGAIAH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9676564232", "status": "ACTIVE"}, {"id": "30355", "name": "CHETUKINDI CHANDRASHEKAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "7981975399", "status": "IN-ACTIVE"}, {"id": "30356", "name": "VADLAKONDA RAJKUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "9963374192", "status": "IN-ACTIVE"}, {"id": "30357", "name": "PANTAM KISHAN", "designation": "Driver", "doj": "29-09-2024", "mobile": "6281225893", "status": "IN-ACTIVE"}, {"id": "30358", "name": "DAMMA NARSIMHAREDDY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9182629674", "status": "ACTIVE"}, {"id": "30359", "name": "ARE SRINIVAS", "designation": "Driver", "doj": "29-09-2024", "mobile": "9502019771", "status": "IN-ACTIVE"}, {"id": "30360", "name": "MERUGU SWAMY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9908434387", "status": "ACCIDENT"}, {"id": "30361", "name": "RAJENDAR UPPUNUTI", "designation": "Driver", "doj": "29-09-2024", "mobile": "9951413643", "status": "IN-ACTIVE"}, {"id": "30362", "name": "KUNSOTHU NARESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "8555857566", "status": "TERMINATE"}, {"id": "30363", "name": "KUMMARI SANJEEV KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "9959650351", "status": "ACTIVE"}, {"id": "30364", "name": "SHIVA KRISHNA KORIMI", "designation": "Driver", "doj": "29-09-2024", "mobile": "9951747607", "status": "IN-ACTIVE"}, {"id": "30365", "name": "POTTALA PRAVEEN", "designation": "Driver", "doj": "29-09-2024", "mobile": "9963664557", "status": "IN-ACTIVE"}, {"id": "30366", "name": "PAIDIPALA SANTHOSH KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "9493718988", "status": "IN-ACTIVE"}, {"id": "30367", "name": "JORABONTHALA SWAMY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9963582020", "status": "IN-ACTIVE"}, {"id": "30368", "name": "INDARAPU RAJENDER", "designation": "Driver", "doj": "29-09-2024", "mobile": "9573897871", "status": "ACTIVE"}, {"id": "30369", "name": "PAKALA MAHESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7995831043", "status": "IN-ACTIVE"}, {"id": "30370", "name": "CHITYALA BABURAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9000518820", "status": "IN-ACTIVE"}, {"id": "30371", "name": "KARNE HARISH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7995458479", "status": "ACTIVE"}, {"id": "30372", "name": "THOTA NAGESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "8688257427", "status": "IN-ACTIVE"}, {"id": "30373", "name": "SUNKARI MAHENDER", "designation": "Driver", "doj": "29-09-2024", "mobile": "9908905134", "status": "IN-ACTIVE"}, {"id": "30374", "name": "DEVULAPALLY RAMESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9000687204", "status": "IN-ACTIVE"}, {"id": "30375", "name": "VENENKA SRIKANTH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7287859003", "status": "ACTIVE"}, {"id": "30376", "name": "GODISHELA ANIL KUMAR", "designation": "Driver", "doj": "29-09-2024", "mobile": "9912952294", "status": "IN-ACTIVE"}, {"id": "30377", "name": "GORUGONTHULA ANJAIAH", "designation": "Driver", "doj": "29-09-2024", "mobile": "6302472491", "status": "ACTIVE"}, {"id": "30378", "name": "CHILUKA PALLY NANDAGIRI", "designation": "Driver", "doj": "29-09-2024", "mobile": "9666499575", "status": "IN-ACTIVE"}, {"id": "30379", "name": "JANGITI RAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "9347307065", "status": "IN-ACTIVE"}, {"id": "30380", "name": "SUNKAPAKA SURESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "7032271179", "status": "ACTIVE"}, {"id": "30381", "name": "KALVA MAHESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "8686812199", "status": "ACCIDENT"}, {"id": "30382", "name": "RAPOLU VENKATESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9177494831", "status": "ACTIVE"}, {"id": "30383", "name": "MOHAMMAD FAZALL", "designation": "Driver", "doj": "29-09-2024", "mobile": "7995975365", "status": "IN-ACTIVE"}, {"id": "30384", "name": "KUMARASWAMY MANCHALA", "designation": "Driver", "doj": "29-09-2024", "mobile": "9100210050", "status": "IN-ACTIVE"}, {"id": "30385", "name": "JINUKA RAMESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9182279385", "status": "ACTIVE"}, {"id": "30386", "name": "SUDHAKAR CHINTAM", "designation": "Driver", "doj": "29-09-2024", "mobile": "9963731401", "status": "IN-ACTIVE"}, {"id": "30387", "name": "MOHD ABDUL FARHAN KHAN", "designation": "Driver", "doj": "29-09-2024", "mobile": "7893901309", "status": "IRREGULAR"}, {"id": "30388", "name": "KANAKAM THIRUPATHI", "designation": "Driver", "doj": "29-09-2024", "mobile": "6303210389", "status": "ACTIVE"}, {"id": "30389", "name": "BUVANAGIRI SANTHOSH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9502447161", "status": "IN-ACTIVE"}, {"id": "30390", "name": "PATHURI DILIP REDDY", "designation": "Driver", "doj": "29-09-2024", "mobile": "9666262653", "status": "IN-ACTIVE"}, {"id": "30391", "name": "KALVA RAJU", "designation": "Driver", "doj": "29-09-2024", "mobile": "8374455867", "status": "KP DPO"}, {"id": "30392", "name": "BEJJANKI RAMESH", "designation": "Driver", "doj": "29-09-2024", "mobile": "9966449181", "status": "IN-ACTIVE"}, {"id": "30393", "name": "KAVVAMPELLI SRINIVAS", "designation": "Driver", "doj": "20-10-2024", "mobile": "9989858909", "status": "DRIVER TRINER"}, {"id": "30394", "name": "BHONGANI RAMU", "designation": "Driver", "doj": "20-10-2024", "mobile": "9390014460", "status": "IN-ACTIVE"}, {"id": "30395", "name": "GANGIPALLI SAMPATH", "designation": "Driver", "doj": "20-10-2024", "mobile": "7702584797", "status": "IN-ACTIVE"}, {"id": "30396", "name": "KALYANAPU LINGAMURTHY", "designation": "Driver", "doj": "20-10-2024", "mobile": "8106455269", "status": "ACTIVE"}, {"id": "30397", "name": "NALLA VINOD", "designation": "Driver", "doj": "20-10-2024", "mobile": "9505083010", "status": "IN-ACTIVE"}, {"id": "30398", "name": "BAKKATHATLA SRINIVAS", "designation": "Driver", "doj": "20-10-2024", "mobile": "9951483494", "status": "IN-ACTIVE"}, {"id": "30399", "name": "JANGAM NAGARAJU", "designation": "Driver", "doj": "20-10-2024", "mobile": "9177202393", "status": "ACTIVE"}, {"id": "30400", "name": "TEEGALA RAMESH", "designation": "Driver", "doj": "20-10-2024", "mobile": "9502916246", "status": "IN-ACTIVE"}, {"id": "30401", "name": "VEMULA RAGHUPATHI", "designation": "Driver", "doj": "20-10-2024", "mobile": "9959410447", "status": "ACTIVE"}, {"id": "30402", "name": "KALVALA RATHNAM", "designation": "Driver", "doj": "20-10-2024", "mobile": "9848593443", "status": "IN-ACTIVE"}, {"id": "30403", "name": "MARATI RAMESH", "designation": "Driver", "doj": "20-10-2024", "mobile": "9989306137", "status": "IN-ACTIVE"}, {"id": "30404", "name": "GEESA PRASAD", "designation": "Driver", "doj": "20-10-2024", "mobile": "9908759595", "status": "IN-ACTIVE"}, {"id": "30405", "name": "MOHAMMAD RAZIUDDIN", "designation": "Driver", "doj": "20-10-2024", "mobile": "9700314866", "status": "IRREGULAR"}, {"id": "30406", "name": "MOHAMMED SADIQ", "designation": "Driver", "doj": "20-10-2024", "mobile": "9705579217", "status": "IN-ACTIVE"}, {"id": "30407", "name": "SHAIK RIYAZ", "designation": "Driver", "doj": "20-10-2024", "mobile": "8096103968", "status": "IN-ACTIVE"}, {"id": "30408", "name": "MOHAMMAD AFROJ", "designation": "Driver", "doj": "20-10-2024", "mobile": "8639680557", "status": "IN-ACTIVE"}, {"id": "30409", "name": "EARLA SATHISH", "designation": "Driver", "doj": "20-10-2024", "mobile": "9989737132", "status": "IN-ACTIVE"}, {"id": "30410", "name": "AREPELLI SRINIVAS", "designation": "Driver", "doj": "20-10-2024", "mobile": "6303157553", "status": "ACTIVE"}, {"id": "30411", "name": "UTNOORI RAJACHARY", "designation": "Driver", "doj": "20-10-2024", "mobile": "6301105091", "status": "IN-ACTIVE"}, {"id": "30412", "name": "SAMBODU NARESHBABU", "designation": "Driver", "doj": "20-10-2024", "mobile": "8099956660", "status": "ACTIVE"}, {"id": "30413", "name": "ELUKAPALLY KIRANKUMAR", "designation": "Driver", "doj": "20-10-2024", "mobile": "9676761819", "status": "ACTIVE"}, {"id": "30414", "name": "NADIGOTTU RAMESH", "designation": "Driver", "doj": "20-10-2024", "mobile": "9963557977", "status": "IN-ACTIVE"}, {"id": "30415", "name": "GOSHIKA PRAVEEN", "designation": "Driver", "doj": "20-10-2024", "mobile": "8639522292", "status": "ACTIVE"}, {"id": "30416", "name": "BANDA RAMESH", "designation": "Driver", "doj": "20-10-2024", "mobile": "6304554267", "status": "IN-ACTIVE"}, {"id": "30417", "name": "MOHAMMAD HASMODDIN", "designation": "Driver", "doj": "26-10-2024", "mobile": "9640049094", "status": "IN-ACTIVE"}, {"id": "30418", "name": "NANDIKONDA DEVENDER REDDY", "designation": "Driver", "doj": "26-10-2024", "mobile": "9502195071", "status": "IN-ACTIVE"}, {"id": "30419", "name": "MANKALI PRASHANTH", "designation": "Driver", "doj": "26-10-2024", "mobile": "7893171330", "status": "ACTIVE"}, {"id": "30420", "name": "BOJJA SHIVANAND", "designation": "Driver", "doj": "26-10-2024", "mobile": "9705573249", "status": "ACTIVE"}, {"id": "30421", "name": "ARRA KRANTHI KUMAR", "designation": "Driver", "doj": "26-10-2024", "mobile": "9502678319", "status": "IN-ACTIVE"}, {"id": "30422", "name": "JUTTU SURESH", "designation": "Driver", "doj": "26-10-2024", "mobile": "7569160906", "status": "ACTIVE"}, {"id": "30423", "name": "KOMMU MALLESH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9866059509", "status": "IN-ACTIVE"}, {"id": "30424", "name": "NUNSAVATH SRINIVAS", "designation": "Driver", "doj": "26-10-2024", "mobile": "9441355167", "status": "IN-ACTIVE"}, {"id": "30425", "name": "MALA HARISH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9550968386", "status": "IN-ACTIVE"}, {"id": "30426", "name": "MOHAMMED TAJ UDDIN", "designation": "Driver", "doj": "26-10-2024", "mobile": "9397006164", "status": "ACTIVE"}, {"id": "30427", "name": "KALAVENA MAHESH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9989968988", "status": "IN-ACTIVE"}, {"id": "30428", "name": "NERELLA SHREE RAM", "designation": "Driver", "doj": "26-10-2024", "mobile": "8919706552", "status": "IN-ACTIVE"}, {"id": "30429", "name": "CHIKATLA SAMPATH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9912359145", "status": "ACTIVE"}, {"id": "30430", "name": "JELLA VIJAY", "designation": "Driver", "doj": "26-10-2024", "mobile": "8106614392", "status": "IN-ACTIVE"}, {"id": "30431", "name": "BONGONI SAMPATH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9963854737", "status": "IN-ACTIVE"}, {"id": "30432", "name": "NYATHARI RAVI", "designation": "Driver", "doj": "26-10-2024", "mobile": "9490258657", "status": "IN-ACTIVE"}, {"id": "30433", "name": "NELLI SATHISH", "designation": "Driver", "doj": "26-10-2024", "mobile": "9618638981", "status": "ACTIVE"}, {"id": "30434", "name": "THEEGALA AMARENDER", "designation": "Driver", "doj": "26-10-2024", "mobile": "7842855426", "status": "ACTIVE"}, {"id": "30435", "name": "VOOTKURI RANJEETH REDDY", "designation": "Driver", "doj": "06-04-2026", "mobile": "9108594807", "status": "KP DPO"}, {"id": "30436", "name": "PONNAM SHEKAR", "designation": "Driver", "doj": "26-10-2024", "mobile": "7732000587", "status": "IN-ACTIVE"}, {"id": "30437", "name": "CHINTHAPANTI PRASAD", "designation": "Driver", "doj": "26-10-2024", "mobile": "9700339700", "status": "IN-ACTIVE"}, {"id": "30438", "name": "KONETI THIRUPATHI", "designation": "Driver", "doj": "26-10-2024", "mobile": "9493370942", "status": "IN-ACTIVE"}, {"id": "30439", "name": "CHILUKA SRIKANTH", "designation": "Driver", "doj": "26-10-2024", "mobile": "8179874583", "status": "IN-ACTIVE"}, {"id": "30440", "name": "GORUVANTHULA KUMAR", "designation": "Driver", "doj": "05-04-2026", "mobile": "7799585346", "status": "Active"}, {"id": "30441", "name": "KAMPELLI RAKESH", "designation": "Driver", "doj": "26-10-2024", "mobile": "8688359705", "status": "IN-ACTIVE"}, {"id": "30442", "name": "SOMALLA SRINIVAS", "designation": "Driver", "doj": "26-10-2024", "mobile": "9949729683", "status": "IN-ACTIVE"}, {"id": "30443", "name": "TUTI SRIKANTH", "designation": "Driver", "doj": "12-11-2024", "mobile": "9177104168", "status": "IRREGULAR"}, {"id": "30444", "name": "SOMALLA RAJ KUMAR", "designation": "Driver", "doj": "12-11-2024", "mobile": "9949048189", "status": "ACTIVE"}, {"id": "30445", "name": "KALVA PRASHANTH", "designation": "Driver", "doj": "12-11-2024", "mobile": "9014172004", "status": "IN-ACTIVE"}, {"id": "30446", "name": "ANNE GANGARAJU", "designation": "Driver", "doj": "12-11-2024", "mobile": "6301839746", "status": "ACTIVE"}, {"id": "30447", "name": "GUMMADI RAJU", "designation": "Driver", "doj": "12-11-2024", "mobile": "8886790257", "status": "IN-ACTIVE"}, {"id": "30448", "name": "MANUPAKA VENKATESHWARLU", "designation": "Driver", "doj": "12-11-2024", "mobile": "7893749368", "status": "ACTIVE"}, {"id": "30449", "name": "MANGA KIRAN KUMAR", "designation": "Driver", "doj": "12-11-2024", "mobile": "8639843066", "status": "IN-ACTIVE"}, {"id": "30450", "name": "MITTA PRAVEEN", "designation": "Driver", "doj": "12-11-2024", "mobile": "9959536057", "status": "ACTIVE"}, {"id": "30451", "name": "KANAKATLA RAVI", "designation": "Driver", "doj": "12-11-2024", "mobile": "9550588416", "status": "ACTIVE"}, {"id": "30452", "name": "ALLAVENI KOMURAIAH", "designation": "Driver", "doj": "12-11-2024", "mobile": "9666735225", "status": "IN-ACTIVE"}, {"id": "30453", "name": "ABDUL AMEER", "designation": "Driver", "doj": "12-11-2024", "mobile": "9849789180", "status": "IN-ACTIVE"}, {"id": "30454", "name": "ATHMAKURI MAHENDRA", "designation": "Driver", "doj": "12-11-2024", "mobile": "9700939143", "status": "IN-ACTIVE"}, {"id": "30455", "name": "SANDARAGIRI KISHAN", "designation": "Driver", "doj": "12-11-2024", "mobile": "7306560371", "status": "IN-ACTIVE"}, {"id": "30456", "name": "SUNKE SANTHOSHKUMAR", "designation": "Driver", "doj": "12-11-2024", "mobile": "9177524249", "status": "IN-ACTIVE"}, {"id": "30457", "name": "KASHAPAKA SAMPATHI", "designation": "Driver", "doj": "15-04-2026", "mobile": "9676450248", "status": "ACTIVE"}, {"id": "30458", "name": "NUNSAVAT NARESH", "designation": "Driver", "doj": "12-11-2024", "mobile": "9652512602", "status": "IN-ACTIVE"}, {"id": "30459", "name": "GADAMALLA THIRUPATHI", "designation": "Driver", "doj": "12-11-2024", "mobile": "8639909571", "status": "ACTIVE"}, {"id": "30460", "name": "RAPARTHI VENU", "designation": "Driver", "doj": "07-12-2024", "mobile": "9908760168", "status": "IN-ACTIVE"}, {"id": "30461", "name": "KAMA MAHENDER", "designation": "Driver", "doj": "07-12-2024", "mobile": "9618106190", "status": "IN-ACTIVE"}, {"id": "30462", "name": "SYED AHMED", "designation": "Driver", "doj": "07-12-2024", "mobile": "7075397272", "status": "ACTIVE"}, {"id": "30463", "name": "CHOPPADANDI SANTHOSH", "designation": "Driver", "doj": "20-03-2026", "mobile": "9848541633", "status": "IN-ACTIVE"}, {"id": "30464", "name": "RAGALLA GANGA RAJU", "designation": "Driver", "doj": "07-12-2024", "mobile": "8008085351", "status": "IN-ACTIVE"}, {"id": "30465", "name": "MOHAMMED MAZHARUDDIN", "designation": "Driver", "doj": "07-12-2024", "mobile": "9441770021", "status": "ACTIVE"}, {"id": "30466", "name": "MEKALA PRABHAKAR", "designation": "Driver", "doj": "07-12-2024", "mobile": "7013020420", "status": "ACTIVE"}, {"id": "30467", "name": "GANDE VENKATESH", "designation": "Driver", "doj": "07-12-2024", "mobile": "9652075309", "status": "ACTIVE"}, {"id": "30468", "name": "DUDDELA PRAVEEN", "designation": "Driver", "doj": "07-12-2024", "mobile": "9652671408", "status": "ACTIVE"}, {"id": "30469", "name": "REDDY RAVINDER", "designation": "Driver", "doj": "07-12-2024", "mobile": "9866452550", "status": "IN-ACTIVE"}, {"id": "30470", "name": "PADALA MAHENDAR", "designation": "Driver", "doj": "07-12-2024", "mobile": "9703611065", "status": "IN-ACTIVE"}, {"id": "30471", "name": "JAKKULA RAMESH", "designation": "Driver", "doj": "07-12-2024", "mobile": "9676174414", "status": "IN-ACTIVE"}, {"id": "30472", "name": "PENCHALA MALLAIAH", "designation": "Driver", "doj": "07-12-2024", "mobile": "9959920800", "status": "ACTIVE"}, {"id": "30473", "name": "ANAGANDULA SRINIVAS", "designation": "Driver", "doj": "07-12-2024", "mobile": "9000996397", "status": "ACTIVE"}, {"id": "30474", "name": "SUNCHU RAJU", "designation": "Driver", "doj": "07-12-2024", "mobile": "7981354905", "status": "ACTIVE"}, {"id": "30475", "name": "PAGAALA CHANDRAKANTH REDDY", "designation": "Driver", "doj": "24-12-2024", "mobile": "9550406705", "status": "IN-ACTIVE"}, {"id": "30476", "name": "REDDY SRINIVAS REDDY", "designation": "Driver", "doj": "24-12-2024", "mobile": "7337089078", "status": "IN-ACTIVE"}, {"id": "30477", "name": "VENKATA SWAMY", "designation": "Driver", "doj": "24-12-2024", "mobile": "9849470043", "status": "IN-ACTIVE"}, {"id": "30478", "name": "ADAVELLI NAGARAJU", "designation": "Driver", "doj": "24-12-2024", "mobile": "8179440976", "status": "IN-ACTIVE"}, {"id": "30479", "name": "MEKALA RAJAMALLU", "designation": "Driver", "doj": "24-12-2024", "mobile": "9848297833", "status": "ACTIVE"}, {"id": "30480", "name": "SHANIGARAPU KANTHAIAH", "designation": "Driver", "doj": "24-12-2024", "mobile": "6301179026", "status": "ACTIVE"}, {"id": "30481", "name": "MOHAMMAD SADULLA BABA", "designation": "Driver", "doj": "24-12-2024", "mobile": "8008271495", "status": "ACCIDENT"}, {"id": "30482", "name": "GOPAGONI HARISH", "designation": "Driver", "doj": "24-12-2024", "mobile": "8790865177", "status": "ACTIVE"}, {"id": "30483", "name": "MULKALA JEEVAN", "designation": "Driver", "doj": "24-12-2024", "mobile": "9704297208", "status": "IN-ACTIVE"}, {"id": "30484", "name": "KANKANALA ARAVIND", "designation": "Driver", "doj": "24-12-2024", "mobile": "7680827771", "status": "IN-ACTIVE"}, {"id": "30485", "name": "MALLAPURAM RAMULU", "designation": "Driver", "doj": "24-12-2024", "mobile": "9703201172", "status": "Active"}, {"id": "30486", "name": "GUGULOTHU RAMU", "designation": "Driver", "doj": "24-12-2024", "mobile": "9949919760", "status": "IN-ACTIVE"}, {"id": "30487", "name": "KASARLA PARAMESH", "designation": "Driver", "doj": "24-12-2024", "mobile": "9494356702", "status": "RESIGNED"}, {"id": "30488", "name": "KASARLA SRAVAN KUMAR", "designation": "Driver", "doj": "24-12-2024", "mobile": "9676715213", "status": "ACTIVE"}, {"id": "30489", "name": "JANGILI SATHISH KUMAR", "designation": "Driver", "doj": "24-12-2024", "mobile": "9000344147", "status": "ACTIVE"}, {"id": "30490", "name": "CHOLLANGI RAMAKRISHNA", "designation": "Driver", "doj": "24-12-2024", "mobile": "9100570706", "status": "ACTIVE"}, {"id": "30491", "name": "MAHAMMED SALMAN KHAN", "designation": "Driver", "doj": "24-12-2024", "mobile": "9949455917", "status": "ACTIVE"}, {"id": "30492", "name": "MADDELA UDAY", "designation": "Driver", "doj": "24-12-2024", "mobile": "7981380595", "status": "ACTIVE"}, {"id": "30493", "name": "SIDDENKI RAKESH", "designation": "Driver", "doj": "24-12-2024", "mobile": "9177167162", "status": "IN-ACTIVE"}, {"id": "30494", "name": "BHOORGU NITHIN", "designation": "Driver", "doj": "24-12-2024", "mobile": "7815842992", "status": "IN-ACTIVE"}, {"id": "30495", "name": "NEDUNURI SAMPATH", "designation": "Driver", "doj": "24-12-2024", "mobile": "9441672534", "status": "ACTIVE"}, {"id": "30496", "name": "KUKKALA SHIVA KUMAR", "designation": "Driver", "doj": "27-12-2024", "mobile": "9912332957", "status": "ACTIVE"}, {"id": "30497", "name": "JANGILI MADHUKAR", "designation": "Driver", "doj": "27-12-2024", "mobile": "9849947182", "status": "ACTIVE"}, {"id": "30498", "name": "JAJALA RAJU", "designation": "Driver", "doj": "27-12-2024", "mobile": "9000216725", "status": "ACTIVE"}, {"id": "30499", "name": "BOORLA SATHISH", "designation": "Driver", "doj": "27-12-2024", "mobile": "9000132660", "status": "ACTIVE"}, {"id": "30500", "name": "THATIPAMULA RAMESH", "designation": "Driver", "doj": "27-12-2024", "mobile": "9008738485", "status": "IN-ACTIVE"}, {"id": "30501", "name": "JUNUGARI VENKATESH", "designation": "Driver", "doj": "27-12-2024", "mobile": "7842222094", "status": "ACTIVE"}, {"id": "30502", "name": "PITTALA RAMESH", "designation": "Driver", "doj": "27-12-2024", "mobile": "9848603636", "status": "ACTIVE"}, {"id": "30503", "name": "KONDI KOPPULA PRASHANTH", "designation": "Driver", "doj": "27-12-2024", "mobile": "7893235527", "status": "ACTIVE"}, {"id": "30504", "name": "BHUKYA THIRUPATHI", "designation": "Driver", "doj": "27-12-2024", "mobile": "9701161475", "status": "ACTIVE"}, {"id": "30505", "name": "CHOPPADANDI VENKATASWAMY", "designation": "Driver", "doj": "27-12-2024", "mobile": "9849470046", "status": "ACTIVE"}, {"id": "30506", "name": "RADAM RAJENDRAPRASAD", "designation": "Driver", "doj": "27-12-2024", "mobile": "8790382204", "status": "ACTIVE"}, {"id": "30507", "name": "MAHANKALI PRAVEEN", "designation": "Driver", "doj": "27-12-2024", "mobile": "9573384475", "status": "ACTIVE"}, {"id": "30508", "name": "GOPAGONI SADANANDAM", "designation": "Driver", "doj": "27-12-2024", "mobile": "9505188259", "status": "ACTIVE"}, {"id": "30509", "name": "MOTAPOTHULA SAMPATH", "designation": "Driver", "doj": "27-12-2024", "mobile": "6300498197", "status": "IN-ACTIVE"}, {"id": "30510", "name": "MANDA RAJU", "designation": "Driver", "doj": "27-12-2024", "mobile": "9704708348", "status": "IN-ACTIVE"}, {"id": "30511", "name": "THATI VENKATESH", "designation": "Driver", "doj": "27-12-2024", "mobile": "8464846340", "status": "ACTIVE"}, {"id": "30512", "name": "TAKUR SATHEESH", "designation": "Driver", "doj": "27-12-2024", "mobile": "9440727750", "status": "ACTIVE"}, {"id": "30513", "name": "MERUGU SRINIVAS", "designation": "Driver", "doj": "27-12-2024", "mobile": "9032241178", "status": "ACTIVE"}, {"id": "30514", "name": "NAMPELLI MAHENDHAR", "designation": "Driver", "doj": "14-02-2025", "mobile": "7780491378", "status": "IN-ACTIVE"}, {"id": "30515", "name": "ANDE THIRUPATHI", "designation": "Driver", "doj": "27-12-2024", "mobile": "8008777546", "status": "IN-ACTIVE"}, {"id": "30516", "name": "UDARI RAM MURTHI", "designation": "Driver", "doj": "06-01-2025", "mobile": "9959002686", "status": "IN-ACTIVE"}, {"id": "30517", "name": "AGURLA SRINIVAS", "designation": "Driver", "doj": "06-01-2025", "mobile": "9912918355", "status": "ACTIVE"}, {"id": "30518", "name": "AVULA ANIL KUMAR", "designation": "Driver", "doj": "06-01-2025", "mobile": "9000883227", "status": "IN-ACTIVE"}, {"id": "30519", "name": "PITTALA RAMAKRISHNA", "designation": "Driver", "doj": "06-01-2025", "mobile": "9912791032", "status": "ACTIVE"}, {"id": "30520", "name": "GOURAVENI SRIKANTH", "designation": "Driver", "doj": "06-01-2025", "mobile": "7569519365", "status": "IN-ACTIVE"}, {"id": "30521", "name": "RODDA GANESH", "designation": "Driver", "doj": "06-01-2025", "mobile": "9100344984", "status": "ACTIVE"}, {"id": "30522", "name": "AVUNURI THIRUPATHI", "designation": "Driver", "doj": "06-01-2025", "mobile": "9912147124", "status": "ACCIDENT"}, {"id": "30523", "name": "KOLAKANI RAMESH", "designation": "Driver", "doj": "06-01-2025", "mobile": "9963414515", "status": "IN-ACTIVE"}, {"id": "30524", "name": "KANKUNALA SHANKAR", "designation": "Driver", "doj": "06-01-2025", "mobile": "9959858766", "status": "ACTIVE"}, {"id": "30525", "name": "GODARI KOMURAIAH", "designation": "Driver", "doj": "06-01-2025", "mobile": "9701312607", "status": "ACTIVE"}, {"id": "30526", "name": "MOHMMAD NAZEER", "designation": "Driver", "doj": "06-01-2025", "mobile": "9885955021", "status": "IN-ACTIVE"}, {"id": "30527", "name": "CHALLA GANGARAM", "designation": "Driver", "doj": "06-01-2025", "mobile": "9014161087", "status": "IN-ACTIVE"}, {"id": "30528", "name": "MUDIKE RAVI", "designation": "Driver", "doj": "06-01-2025", "mobile": "6309561386", "status": "RESIGNED"}, {"id": "30529", "name": "GOKULAKONDA NAVEEN", "designation": "Driver", "doj": "06-01-2025", "mobile": "8466837460", "status": "ACTIVE"}, {"id": "30530", "name": "LAVUDYA RAVINDAR", "designation": "Driver", "doj": "06-01-2025", "mobile": "7799662013", "status": "ACTIVE"}, {"id": "30531", "name": "GUDISE NAGARAJU", "designation": "Driver", "doj": "06-01-2025", "mobile": "9573940653", "status": "IN-ACTIVE"}, {"id": "30532", "name": "INNAMURI SUMANTH", "designation": "Driver", "doj": "05-10-2024", "mobile": "9666678024", "status": "IN-ACTIVE"}, {"id": "30533", "name": "VAVILALA MAHENDHAR REDDY", "designation": "Driver", "doj": "10-01-2025", "mobile": "8008216134", "status": "ACTIVE"}, {"id": "30534", "name": "JILLELLA SATHISH", "designation": "Driver", "doj": "10-01-2025", "mobile": "9705556964", "status": "IN-ACTIVE"}, {"id": "30535", "name": "EMBADI SUDHAKAR", "designation": "Driver", "doj": "10-01-2025", "mobile": "9849360380", "status": "TERMINATE"}, {"id": "30536", "name": "NERELLA SRUJAN", "designation": "Driver", "doj": "10-01-2025", "mobile": "8897999678", "status": "ACTIVE"}, {"id": "30537", "name": "GANDE THIRUPATHI", "designation": "Driver", "doj": "10-01-2025", "mobile": "9704970281", "status": "ACTIVE"}, {"id": "30538", "name": "KOLIPAKA MAHENDAR", "designation": "Driver", "doj": "10-01-2025", "mobile": "9959083010", "status": "ACTIVE"}, {"id": "30539", "name": "KANDULA RAMESH", "designation": "Driver", "doj": "10-01-2025", "mobile": "7993650722", "status": "IN-ACTIVE"}, {"id": "30540", "name": "PEDDABOINA RAJU", "designation": "Driver", "doj": "10-01-2025", "mobile": "9866452337", "status": "IN-ACTIVE"}, {"id": "30541", "name": "BASHABATHINI LINGAMURTHI", "designation": "Driver", "doj": "10-01-2025", "mobile": "9177381298", "status": "IN-ACTIVE"}, {"id": "30542", "name": "PANDI SRIKANTH", "designation": "Driver", "doj": "10-01-2025", "mobile": "9908859577", "status": "ACTIVE"}, {"id": "30543", "name": "RAMACHANDRA LAVUDYA", "designation": "Driver", "doj": "10-01-2025", "mobile": "9542560193", "status": "IN-ACTIVE"}, {"id": "30544", "name": "AKULA SATHISH", "designation": "Driver", "doj": "10-01-2025", "mobile": "9700128803", "status": "IN-ACTIVE"}, {"id": "30545", "name": "B RAJ KUMAR", "designation": "Driver", "doj": "10-01-2025", "mobile": "9603730995", "status": "IN-ACTIVE"}, {"id": "30546", "name": "NITTU ANIL", "designation": "Driver", "doj": "10-01-2025", "mobile": "9676230665", "status": "ACTIVE"}, {"id": "30547", "name": "GAJARLA SAIRAM", "designation": "Driver", "doj": "10-01-2025", "mobile": "9381034642", "status": "ACTIVE"}, {"id": "30548", "name": "VADUKAPURAM VIRAT", "designation": "Driver", "doj": "10-01-2025", "mobile": "9515565603", "status": "ACTIVE"}, {"id": "30549", "name": "ARRAM NAVEEN REDDY", "designation": "Driver", "doj": "10-01-2025", "mobile": "9849699245", "status": "IN-ACTIVE"}, {"id": "30550", "name": "PONNALA BAL REDDY", "designation": "Driver", "doj": "10-01-2025", "mobile": "9000396228", "status": "IN-ACTIVE"}, {"id": "30551", "name": "MOHAMMED AZEEZ KHAN", "designation": "Driver", "doj": "10-01-2025", "mobile": "9963557921", "status": "IN-ACTIVE"}, {"id": "30552", "name": "RAPAKA PRATHAP KUMAR", "designation": "Driver", "doj": "10-01-2025", "mobile": "9014949244", "status": "ACTIVE"}, {"id": "30553", "name": "MAMIDIPELLY RAJU", "designation": "Driver", "doj": "10-01-2025", "mobile": "6301051992", "status": "IN-ACTIVE"}, {"id": "30554", "name": "SAMADKHAN PATAN", "designation": "Driver", "doj": "10-01-2025", "mobile": "8187075707", "status": "IN-ACTIVE"}, {"id": "30555", "name": "ARIF BAIG MIRZA", "designation": "Driver", "doj": "10-01-2025", "mobile": "9849356176", "status": "ACTIVE"}, {"id": "30556", "name": "LINGAMPELLY PRASHANTH", "designation": "Driver", "doj": "10-01-2025", "mobile": "9490855992", "status": "IN-ACTIVE"}, {"id": "30557", "name": "MOHAMMAD RAZAK", "designation": "Driver", "doj": "10-01-2025", "mobile": "9989713297", "status": "IN-ACTIVE"}, {"id": "30558", "name": "GUMMULA NAGESH", "designation": "Driver", "doj": "10-01-2025", "mobile": "6301268948", "status": "IN-ACTIVE"}, {"id": "30559", "name": "ADRAVENA SANTHOSH KUMAR", "designation": "Driver", "doj": "10-01-2025", "mobile": "9963863917", "status": "ACTIVE"}, {"id": "30560", "name": "BANOTH RAJU", "designation": "Driver", "doj": "10-01-2025", "mobile": "9705128741", "status": "IN-ACTIVE"}, {"id": "30561", "name": "SHANIGARAPU AJAY", "designation": "Driver", "doj": "10-01-2025", "mobile": "9151894427", "status": "TERMINATE"}, {"id": "30562", "name": "MUKTHI MADHU", "designation": "Driver", "doj": "10-01-2025", "mobile": "9440445951", "status": "ACTIVE"}, {"id": "30563", "name": "SANTI NAGESH", "designation": "Driver", "doj": "10-01-2025", "mobile": "8522009209", "status": "ACTIVE"}, {"id": "30564", "name": "BELLI THIRUPATHI", "designation": "Driver", "doj": "10-01-2025", "mobile": "9676704745", "status": "IN-ACTIVE"}, {"id": "30565", "name": "SANGU SRINIVAS", "designation": "Driver", "doj": "10-01-2025", "mobile": "9959969866", "status": "IN-ACTIVE"}, {"id": "30566", "name": "MARGAM ANJANEYULU", "designation": "Driver", "doj": "10-01-2025", "mobile": "9491366280", "status": "ACTIVE"}, {"id": "30567", "name": "KUTHADI SRINU", "designation": "Driver", "doj": "28-01-2025", "mobile": "8790168153", "status": "ACTIVE"}, {"id": "30568", "name": "RACHURI HIMAKAR", "designation": "Driver", "doj": "28-01-2025", "mobile": "9010842109", "status": "IN-ACTIVE"}, {"id": "30569", "name": "JUVVA SWAMY", "designation": "Driver", "doj": "28-01-2025", "mobile": "9618753362", "status": "IN-ACTIVE"}, {"id": "30570", "name": "KOMMARA RAJU", "designation": "Driver", "doj": "28-01-2025", "mobile": "9573273138", "status": "IN-ACTIVE"}, {"id": "30571", "name": "GAGGURI SRIKANTH", "designation": "Driver", "doj": "28-01-2025", "mobile": "7995377364", "status": "ACTIVE"}, {"id": "30572", "name": "KALWALA ABHILASH", "designation": "Driver", "doj": "28-01-2025", "mobile": "7731005359", "status": "ACTIVE"}, {"id": "30573", "name": "BETTHAPU DINAKAR", "designation": "Driver", "doj": "28-01-2025", "mobile": "8978113768", "status": "ACTIVE"}, {"id": "30574", "name": "BELLAM GANESH", "designation": "Driver", "doj": "28-01-2025", "mobile": "9493150490", "status": "IN-ACTIVE"}, {"id": "30575", "name": "GANAPATHI VIJAY", "designation": "Driver", "doj": "28-01-2025", "mobile": "7995454586", "status": "IN-ACTIVE"}, {"id": "30576", "name": "DASARI RAJENDRAPRASAD", "designation": "Driver", "doj": "28-01-2025", "mobile": "8297831486", "status": "IN-ACTIVE"}, {"id": "30577", "name": "ARUTLA RAJU", "designation": "Driver", "doj": "28-01-2025", "mobile": "8143222728", "status": "IN-ACTIVE"}, {"id": "30578", "name": "MOHAMMAD MOIN", "designation": "Driver", "doj": "28-01-2025", "mobile": "6309730499", "status": "IN-ACTIVE"}, {"id": "30579", "name": "JOOPAKA SAMMAIAH", "designation": "Driver", "doj": "28-01-2025", "mobile": "8008909157", "status": "ACTIVE"}, {"id": "30580", "name": "PENCHALA VENKATESH", "designation": "Driver", "doj": "28-01-2025", "mobile": "9963052353", "status": "ACTIVE"}, {"id": "30581", "name": "GUDISE SRINIVAS", "designation": "Driver", "doj": "10-02-2025", "mobile": "9550832778", "status": "IN-ACTIVE"}, {"id": "30582", "name": "GUDA RAVINDER REDDY", "designation": "Driver", "doj": "10-02-2025", "mobile": "8639230442", "status": "IN-ACTIVE"}, {"id": "30583", "name": "BADAVATH SAMMAIAH", "designation": "Driver", "doj": "10-02-2025", "mobile": "9985583736", "status": "ACTIVE"}, {"id": "30584", "name": "PULIPAKA PREMSAGAR", "designation": "Driver", "doj": "10-02-2025", "mobile": "9849738502", "status": "ACTIVE"}, {"id": "30585", "name": "CHILUKA AMAR", "designation": "Driver", "doj": "10-02-2025", "mobile": "7382743596", "status": "ACTIVE"}, {"id": "30586", "name": "SAI KRISHNA REDDY DANDA", "designation": "Driver", "doj": "10-02-2025", "mobile": "9392384832", "status": "ACTIVE"}, {"id": "30587", "name": "SANTHOSH PALLERIA", "designation": "Driver", "doj": "10-02-2025", "mobile": "9866298489", "status": "IN-ACTIVE"}, {"id": "30588", "name": "CHINNALA HARISH", "designation": "Driver", "doj": "10-02-2025", "mobile": "7780711378", "status": "ACTIVE"}, {"id": "30589", "name": "SYED SHAHID ALI", "designation": "Driver", "doj": "10-02-2025", "mobile": "7893257597", "status": "IN-ACTIVE"}, {"id": "30590", "name": "THODETI ANIL", "designation": "Driver", "doj": "10-02-2025", "mobile": "8712130505", "status": "ACTIVE"}, {"id": "30591", "name": "GUMMADI ANIL KUMAR", "designation": "Driver", "doj": "10-02-2025", "mobile": "9704507317", "status": "ACTIVE"}, {"id": "30592", "name": "THUNIKI RAJ KUMAR", "designation": "Driver", "doj": "10-02-2025", "mobile": "9502670059", "status": "ACTIVE"}, {"id": "30593", "name": "YASAM PRASHANTH", "designation": "Driver", "doj": "10-02-2025", "mobile": "9100150834", "status": "ACTIVE"}, {"id": "30594", "name": "TARALLA PREM KUMAR", "designation": "Driver", "doj": "10-02-2025", "mobile": "9182954427", "status": "ACTIVE"}, {"id": "30595", "name": "BANDI NARESH KUMAR", "designation": "Driver", "doj": "20-10-2024", "mobile": "9959244134", "status": "ACTIVE"}, {"id": "30596", "name": "GODISHELA AJAY KUMAR", "designation": "Driver", "doj": "14-02-2025", "mobile": "9959144210", "status": "IN-ACTIVE"}, {"id": "30597", "name": "KOYYADA RAJAIAH", "designation": "Driver", "doj": "14-02-2025", "mobile": "9492302090", "status": "ACTIVE"}, {"id": "30598", "name": "CHEEKATLA MADHUKAR", "designation": "Driver", "doj": "14-02-2025", "mobile": "9705209935", "status": "ACTIVE"}, {"id": "30599", "name": "NAGARAJU SATYANARAYANA", "designation": "Driver", "doj": "14-02-2025", "mobile": "9989666437", "status": "IN-ACTIVE"}, {"id": "30600", "name": "KOYYADA CHANDRASHEKER", "designation": "Driver", "doj": "14-02-2025", "mobile": "9949511073", "status": "ACTIVE"}, {"id": "30601", "name": "PUPPALA RAJU", "designation": "Driver", "doj": "14-02-2025", "mobile": "7995517493", "status": "ACTIVE"}, {"id": "30602", "name": "MOHAMMAD AFSAR", "designation": "Driver", "doj": "14-02-2025", "mobile": "9676956163", "status": "IN-ACTIVE"}, {"id": "30603", "name": "GADE RANJITH KUMAR", "designation": "Driver", "doj": "14-02-2025", "mobile": "9390423034", "status": "TERMINATE"}, {"id": "30604", "name": "DEVUNOORI NARESH", "designation": "Driver", "doj": "14-02-2025", "mobile": "7893789108", "status": "IN-ACTIVE"}, {"id": "30605", "name": "SHAIK HABEEB", "designation": "Driver", "doj": "14-02-2025", "mobile": "7842668615", "status": "IN-ACTIVE"}, {"id": "30606", "name": "SYED MASOOD", "designation": "Driver", "doj": "14-02-2025", "mobile": "9036041336", "status": "ACTIVE"}, {"id": "30607", "name": "JADALA THIRUPATHI", "designation": "Driver", "doj": "14-02-2025", "mobile": "7989737892", "status": "ACTIVE"}, {"id": "30608", "name": "LAKKARSU NAGARAJU", "designation": "Driver", "doj": "14-02-2025", "mobile": "9008586518", "status": "TERMINATE"}, {"id": "30609", "name": "MOHAMMAD MAZARODDIN", "designation": "Driver", "doj": "14-02-2025", "mobile": "9490806237", "status": "IN-ACTIVE"}, {"id": "30610", "name": "VISHAL V", "designation": "Driver", "doj": "14-02-2025", "mobile": "9490357551", "status": "ACTIVE"}, {"id": "30611", "name": "CHEPYALA YELLAIAH", "designation": "Driver", "doj": "14-02-2025", "mobile": "8465084340", "status": "ACCIDENT"}, {"id": "30612", "name": "AKKAPAKA THIRUPATHI", "designation": "Driver", "doj": "14-02-2025", "mobile": "9100673669", "status": "ACTIVE"}, {"id": "30613", "name": "CHIPPAKURTHI SATHISH", "designation": "Driver", "doj": "14-02-2025", "mobile": "8179215207", "status": "ACTIVE"}, {"id": "30614", "name": "VYDYA SRINIVAS", "designation": "Driver", "doj": "14-02-2025", "mobile": "8074852226", "status": "IN-ACTIVE"}, {"id": "30615", "name": "MOHAMMAD SADDAM HUSSAIN", "designation": "Driver", "doj": "14-02-2025", "mobile": "9542061225", "status": "ACTIVE"}, {"id": "30616", "name": "PURAMSHETTI KAMALAKAR", "designation": "Driver", "doj": "20-02-2025", "mobile": "9989469261", "status": "ACTIVE"}, {"id": "CKSP001", "name": "BOTLA ANKOOS", "designation": "Shunting Driver", "doj": "29-09-2024", "mobile": "9949401052", "status": "IN-ACTIVE"}, {"id": "CKSP007", "name": "POLAVENA NAVEEN KUMAR", "designation": "Shunting Driver", "doj": "27-12-2024", "mobile": "9949504887", "status": "IN-ACTIVE"}, {"id": "30617", "name": "MUSKU RAMESH", "designation": "Driver", "doj": "06-04-2025", "mobile": "9640783808", "status": "IN-ACTIVE"}, {"id": "30618", "name": "MACHA SHEKHAR", "designation": "Driver", "doj": "06-04-2025", "mobile": "7330906432", "status": "ACTIVE"}, {"id": "30619", "name": "KETHIRI MAHESH", "designation": "Driver", "doj": "06-04-2025", "mobile": "9963261632", "status": "IN-ACTIVE"}, {"id": "30620", "name": "KOMALLA MADHUKAR", "designation": "Driver", "doj": "06-04-2025", "mobile": "8688316091", "status": "IN-ACTIVE"}, {"id": "30621", "name": "MITTAPALLI SATISH", "designation": "Driver", "doj": "06-04-2025", "mobile": "9603409292", "status": "ACTIVE"}, {"id": "30622", "name": "NALLA RAJENDAR REDDY", "designation": "Driver", "doj": "15-09-2024", "mobile": "9100793313", "status": "IN-ACTIVE"}, {"id": "30623", "name": "KOMMAGALLA SRINIVAS", "designation": "Driver", "doj": "06-04-2025", "mobile": "9949737217", "status": "IN-ACTIVE"}, {"id": "30624", "name": "SK NADEEM", "designation": "Shunting Driver", "doj": "06-04-2025", "mobile": "9618465503", "status": "IN-ACTIVE"}, {"id": "30625", "name": "MUTHYAM HARISH", "designation": "Driver", "doj": "06-04-2025", "mobile": "8328436895", "status": "ACTIVE"}, {"id": "30626", "name": "CHITKOORI SATHISH KUMAR", "designation": "Driver", "doj": "06-04-2025", "mobile": "8790228300", "status": "ACTIVE"}, {"id": "30627", "name": "MYDAM VISHNU", "designation": "Driver", "doj": "06-04-2025", "mobile": "8121177904", "status": "IN-ACTIVE"}, {"id": "30628", "name": "BALASANI SRINIVAS", "designation": "Driver", "doj": "06-04-2025", "mobile": "9866457944", "status": "IN-ACTIVE"}, {"id": "30629", "name": "BANDARI SRIDHAR", "designation": "Driver", "doj": "06-04-2025", "mobile": "7893578337", "status": "IN-ACTIVE"}, {"id": "30630", "name": "NEELI SRINIVAS", "designation": "Driver", "doj": "06-04-2025", "mobile": "9553065765", "status": "IN-ACTIVE"}, {"id": "30631", "name": "BHOOMALLA NARESH", "designation": "Driver", "doj": "06-04-2025", "mobile": "8333844001", "status": "ACTIVE"}, {"id": "30632", "name": "MD ABDHUL SALEEM", "designation": "Driver", "doj": "06-04-2025", "mobile": "9866649318", "status": "ACTIVE"}, {"id": "30633", "name": "IMRAN KHAN MD", "designation": "Driver", "doj": "06-04-2025", "mobile": "9704970281", "status": "ACTIVE"}, {"id": "30634", "name": "BOLGAM ANIL", "designation": "Driver", "doj": "06-04-2025", "mobile": "9010310843", "status": "ACTIVE"}, {"id": "30635", "name": "APPALA PRAKASH", "designation": "Driver", "doj": "06-04-2025", "mobile": "7799532616", "status": "IN-ACTIVE"}, {"id": "30636", "name": "BOLLAM THIRUPATHI", "designation": "Driver", "doj": "06-04-2025", "mobile": "8341622253", "status": "ACTIVE"}, {"id": "30637", "name": "JUPAKA SATHYANARAYANA", "designation": "Driver", "doj": "06-04-2025", "mobile": "9848118252", "status": "IN-ACTIVE"}, {"id": "30638", "name": "DADI LACHAIAH", "designation": "Driver", "doj": "01-02-2025", "mobile": "7760181055", "status": "ACTIVE"}, {"id": "30639", "name": "NAGAVATH BHASKAR", "designation": "Shunting Driver", "doj": "10-03-2025", "mobile": "9640157291", "status": "ACTIVE"}, {"id": "30640", "name": "DANDIPATA RAJKAMAL", "designation": "Driver", "doj": "10-03-2025", "mobile": "7095399275", "status": "ACTIVE"}, {"id": "30641", "name": "JAGIRI ARAVIND", "designation": "Shunting Driver", "doj": "08-03-2025", "mobile": "7673949747", "status": "ACTIVE"}, {"id": "30642", "name": "DURSETI SRIKANTH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9949427566", "status": "ACTIVE"}, {"id": "30643", "name": "NAMPALLY MAHESH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9581256456", "status": "ACTIVE"}, {"id": "30644", "name": "KUSUMBA MAHESH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9550952819", "status": "ACTIVE"}, {"id": "30645", "name": "KOTHAOALLY BHASKAR", "designation": "Driver", "doj": "24-04-2025", "mobile": "6301092856", "status": "ACTIVE"}, {"id": "30646", "name": "NAKKA SRINIVAS", "designation": "Driver", "doj": "24-04-2025", "mobile": "9676237480", "status": "ACTIVE"}, {"id": "30647", "name": "ERRA SURESH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9491244121", "status": "ACTIVE"}, {"id": "30648", "name": "MOHAMMAD MOSIN SHAREEF", "designation": "Driver", "doj": "24-04-2025", "mobile": "9704121792", "status": "ACTIVE"}, {"id": "30649", "name": "KUMMARI RAKESH", "designation": "Driver", "doj": "24-04-2025", "mobile": "8008357764", "status": "IN-ACTIVE"}, {"id": "30650", "name": "KODIMUNJA ARUN", "designation": "Driver", "doj": "24-04-2025", "mobile": "7993411690", "status": "ACTIVE"}, {"id": "30651", "name": "BOINI PRASHANTH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9515590354", "status": "ACTIVE"}, {"id": "30652", "name": "YALLAVENI SRINIVAS", "designation": "Driver", "doj": "24-04-2025", "mobile": "9000552592", "status": "ACTIVE"}, {"id": "30653", "name": "MAMIDI RAJASHEKAR REDDY", "designation": "Driver", "doj": "24-04-2025", "mobile": "9652058832", "status": "ACTIVE"}, {"id": "30654", "name": "UTLA THIRUPATHI", "designation": "Driver", "doj": "24-04-2025", "mobile": "9440527717", "status": "IN-ACTIVE"}, {"id": "30655", "name": "MARAM ASHOK", "designation": "Driver", "doj": "24-04-2025", "mobile": "8897371727", "status": "ACTIVE"}, {"id": "30656", "name": "ARKUTI RAJENDAR", "designation": "Driver", "doj": "24-04-2025", "mobile": "7893682598", "status": "ACTIVE"}, {"id": "30657", "name": "BODDULA AKASH", "designation": "Driver", "doj": "24-04-2025", "mobile": "8790972447", "status": "ACTIVE"}, {"id": "30658", "name": "BANALA KOMURAIAH", "designation": "Driver", "doj": "24-04-2025", "mobile": "9849554515", "status": "ACTIVE"}, {"id": "30659", "name": "KATUKU KISHOR", "designation": "Driver", "doj": "26-04-2025", "mobile": "9948654649", "status": "ACTIVE"}, {"id": "30660", "name": "ARUKALA PREM SAGAR", "designation": "Driver", "doj": "26-04-2025", "mobile": "9652728630", "status": "IN-ACTIVE"}, {"id": "30661", "name": "PENTA SUDHAKAR", "designation": "Driver", "doj": "26-04-2025", "mobile": "8328115500", "status": "ACTIVE"}, {"id": "30662", "name": "JUNUGARI SRAVANKUMAR", "designation": "Driver", "doj": "26-04-2025", "mobile": "8186943579", "status": "ACTIVE"}, {"id": "30663", "name": "NEELAM BIKSHAPATHI", "designation": "Driver", "doj": "10-06-2025", "mobile": "9704035017", "status": "IN-ACTIVE"}, {"id": "30664", "name": "ETTEM VIVEK", "designation": "Driver", "doj": "26-04-2025", "mobile": "7893429504", "status": "ACTIVE"}, {"id": "30665", "name": "AKULA RAJU", "designation": "Driver", "doj": "26-04-2025", "mobile": "9908138185", "status": "IN-ACTIVE"}, {"id": "30666", "name": "GARREPALLI KRANTHI KUMAR", "designation": "Driver", "doj": "26-04-2025", "mobile": "8639497272", "status": "IN-ACTIVE"}, {"id": "30667", "name": "JADALA VIJAYA KUMAR", "designation": "Driver", "doj": "26-04-2025", "mobile": "9652263002", "status": "ACTIVE"}, {"id": "30668", "name": "MUTHYAM SAMPATH", "designation": "Driver", "doj": "26-04-2025", "mobile": "9050799018", "status": "ACTIVE"}, {"id": "30669", "name": "SAMPATH JETTI", "designation": "Shunting Driver", "doj": "26-04-2025", "mobile": "9515420639", "status": "ACTIVE"}, {"id": "30670", "name": "KATKURI THIRMAL", "designation": "Driver", "doj": "26-04-2025", "mobile": "8106454731", "status": "ACTIVE"}, {"id": "30671", "name": "KODATI MADHU", "designation": "Shunting Driver", "doj": "01-05-2025", "mobile": "9700631908", "status": "IN-ACTIVE"}, {"id": "30672", "name": "KETHIRI RAMESH", "designation": "Driver", "doj": "26-04-2025", "mobile": "9959791220", "status": "IN-ACTIVE"}, {"id": "30673", "name": "KUMMARI RAJU", "designation": "Driver", "doj": "26-04-2025", "mobile": "9966882350", "status": "IN-ACTIVE"}, {"id": "30674", "name": "MOHMED MAHABOOB PASHA", "designation": "Driver", "doj": "26-04-2025", "mobile": "7673923925", "status": "IN-ACTIVE"}, {"id": "30675", "name": "NYATHA SHANKARAIH", "designation": "Shunting Driver", "doj": "26-04-2025", "mobile": "7995158269", "status": "ACTIVE"}, {"id": "30676", "name": "MUTHYALA SURESH", "designation": "Shunting Driver", "doj": "26-04-2025", "mobile": "9704660223", "status": "ACTIVE"}, {"id": "30677", "name": "NUNAVATH NARESH", "designation": "Driver", "doj": "10-06-2025", "mobile": "8374570577", "status": "IN-ACTIVE"}, {"id": "30678", "name": "ATHIRAJULA SURENDAR", "designation": "Driver", "doj": "10-06-2025", "mobile": "8897887285", "status": "ACTIVE"}, {"id": "30679", "name": "KALWALA SHEKAR", "designation": "Driver", "doj": "10-06-2025", "mobile": "9394242143", "status": "ACTIVE"}, {"id": "30680", "name": "BANDELA ANWESH", "designation": "Driver", "doj": "10-06-2025", "mobile": "9346406130", "status": "IN-ACTIVE"}, {"id": "30681", "name": "BANTU SHIVA PRASAD", "designation": "Driver", "doj": "10-06-2025", "mobile": "9515853140", "status": "IN-ACTIVE"}, {"id": "30682", "name": "SHATHARASI NAGESH", "designation": "Driver", "doj": "10-06-2025", "mobile": "8790342625", "status": "ACTIVE"}, {"id": "30683", "name": "ASARI SRINIVAS", "designation": "Driver", "doj": "10-06-2025", "mobile": "9000298090", "status": "ACCIDENT"}, {"id": "30684", "name": "PAATAKULA RAYAMALLU", "designation": "Driver", "doj": "10-06-2025", "mobile": "9676020093", "status": "ACTIVE"}, {"id": "30685", "name": "ARELLY SWAMY", "designation": "Driver", "doj": "10-06-2025", "mobile": "9000656454", "status": "ACTIVE"}, {"id": "30686", "name": "VARUKOLU SRINIVAS", "designation": "Driver", "doj": "10-06-2025", "mobile": "9849633900", "status": "IN-ACTIVE"}, {"id": "30687", "name": "YASHODA SURESH", "designation": "Driver", "doj": "10-06-2025", "mobile": "7330748101", "status": "ACTIVE"}, {"id": "30688", "name": "VAVINEELA SATHISH", "designation": "Driver", "doj": "21-06-2025", "mobile": "9966686526", "status": "ACTIVE"}, {"id": "30689", "name": "KAMERA CHANDRASHEKAR", "designation": "Driver", "doj": "10-06-2025", "mobile": "9701191138", "status": "ACTIVE"}, {"id": "30690", "name": "DHARMULA GIRIDHAR", "designation": "Shunting Driver", "doj": "21-06-2025", "mobile": "9000275129", "status": "ACTIVE"}, {"id": "30691", "name": "SAIKUMAR BATTINI", "designation": "Driver", "doj": "09-07-2025", "mobile": "9912521420", "status": "IN-ACTIVE"}, {"id": "30692", "name": "MARAM GANGADHAR", "designation": "Driver", "doj": "09-07-2025", "mobile": "9032152136", "status": "IN-ACTIVE"}, {"id": "30693", "name": "BUTTI VENKATESH", "designation": "Driver", "doj": "09-07-2025", "mobile": "9989364788", "status": "ACTIVE"}, {"id": "30694", "name": "MOHAMMAD FEROZ KHAN", "designation": "Shunting Driver", "doj": "09-07-2025", "mobile": "9912939675", "status": "IN-ACTIVE"}, {"id": "30695", "name": "ADRAVENI NAGARAJU", "designation": "Driver", "doj": "09-07-2025", "mobile": "8074528933", "status": "ACTIVE"}, {"id": "30696", "name": "MACHA RAKESH", "designation": "Driver", "doj": "09-07-2025", "mobile": "8328262138", "status": "ACTIVE"}, {"id": "30697", "name": "KARAMKANTI ANIL", "designation": "Driver", "doj": "09-07-2025", "mobile": "9701612371", "status": "IN-ACTIVE"}, {"id": "30698", "name": "ENAGANDULA MALLESH", "designation": "Driver", "doj": "09-07-2025", "mobile": "9989795949", "status": "ACTIVE"}, {"id": "30699", "name": "SRI RAMOJU SANTHOSH", "designation": "Driver", "doj": "09-07-2025", "mobile": "7207122774", "status": "ACTIVE"}, {"id": "30700", "name": "KYADAS RAJU", "designation": "Driver", "doj": "09-07-2025", "mobile": "8790040861", "status": "IN-ACTIVE"}, {"id": "30701", "name": "KONA RAGHU", "designation": "Driver", "doj": "09-07-2025", "mobile": "9014713124", "status": "IN-ACTIVE"}, {"id": "30702", "name": "PUNNA SRINIVAS", "designation": "Driver", "doj": "09-07-2025", "mobile": "9704244147", "status": "IN-ACTIVE"}, {"id": "30703", "name": "DANDU VIJAY", "designation": "Driver", "doj": "09-07-2025", "mobile": "9550373858", "status": "IN-ACTIVE"}, {"id": "30704", "name": "KATTAGONI SRIDHAR", "designation": "Driver", "doj": "09-07-2025", "mobile": "9676053939", "status": "ACTIVE"}, {"id": "30705", "name": "VANGALA VIJAY KUMAR", "designation": "Shunting Driver", "doj": "18-07-2025", "mobile": "8374357650", "status": "IN-ACTIVE"}, {"id": "30706", "name": "MEDI MADHU", "designation": "Driver", "doj": "29-08-2025", "mobile": "8555982306", "status": "ACTIVE"}, {"id": "30707", "name": "MOHAMMAD SULEMAN PASHA", "designation": "Driver", "doj": "29-08-2025", "mobile": "7997180970", "status": "IN-ACTIVE"}, {"id": "30708", "name": "PANDUGA RAJU", "designation": "Driver", "doj": "29-08-2025", "mobile": "7893839745", "status": "IN-ACTIVE"}, {"id": "30709", "name": "KONKATI ANIL", "designation": "Driver", "doj": "29-08-2025", "mobile": "8790417037", "status": "ACTIVE"}, {"id": "30710", "name": "BALASANI RAJU", "designation": "Driver", "doj": "29-08-2025", "mobile": "9515681962", "status": "ACTIVE"}, {"id": "30711", "name": "APPAALA MAHENDER", "designation": "Driver", "doj": "29-08-2025", "mobile": "9963976471", "status": "IN-ACTIVE"}, {"id": "30712", "name": "NAMPELLI SRINIVAS", "designation": "Driver", "doj": "29-08-2025", "mobile": "6305437771", "status": "ACTIVE"}, {"id": "30713", "name": "ATLA YADAIAH", "designation": "Driver", "doj": "29-08-2025", "mobile": "9381907482", "status": "IN-ACTIVE"}, {"id": "30714", "name": "EDULAKANTI SANTHOSH", "designation": "Driver", "doj": "29-08-2025", "mobile": "7036363077", "status": "ACTIVE"}, {"id": "30715", "name": "KASARLA KUMARASWAMY", "designation": "Driver", "doj": "29-08-2025", "mobile": "7989878017", "status": "ACTIVE"}, {"id": "30716", "name": "SRIRAMULA SRIKANTH", "designation": "Driver", "doj": "29-08-2025", "mobile": "8897692809", "status": "ACTIVE"}, {"id": "30717", "name": "BURRA JAMPAIAH", "designation": "Driver", "doj": "29-08-2025", "mobile": "7660865366", "status": "IN-ACTIVE"}, {"id": "30718", "name": "MOHAMMAD MAHMOOD", "designation": "Driver", "doj": "29-08-2025", "mobile": "7032118961", "status": "ACTIVE"}, {"id": "30719", "name": "AREPALLI SHEKAR", "designation": "Shunting Driver", "doj": "29-08-2025", "mobile": "7995470190", "status": "IN-ACTIVE"}, {"id": "30720", "name": "VARIKUPPALA SRINVAS", "designation": "Driver", "doj": "29-08-2025", "mobile": "9949763973", "status": "ACTIVE"}, {"id": "30721", "name": "SANABOINA RAJENDER", "designation": "Driver", "doj": "29-08-2025", "mobile": "7893305673", "status": "IN-ACTIVE"}, {"id": "30722", "name": "GADE TIRUPATHI", "designation": "Driver", "doj": "29-08-2025", "mobile": "8179992307", "status": "IN-ACTIVE"}, {"id": "30723", "name": "THOTA RAJESH", "designation": "Shunting Driver", "doj": "01-09-2025", "mobile": "7386340032", "status": "IN-ACTIVE"}, {"id": "30724", "name": "DAMERA SHYAM SUNDAR", "designation": "Shunting Driver", "doj": "01-09-2025", "mobile": "9703474794", "status": "ACTIVE"}, {"id": "30725", "name": "AREPALLY RAJESH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9908301798", "status": "ACTIVE"}, {"id": "30726", "name": "GARREPALLY PRASHANTH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9989419398", "status": "IN-ACTIVE"}, {"id": "30727", "name": "BANDARI SHEKAR", "designation": "Driver", "doj": "25-09-2025", "mobile": "8096124708", "status": "ACTIVE"}, {"id": "30728", "name": "CHOPPADANDI RAVINDER", "designation": "Driver", "doj": "25-09-2025", "mobile": "8639061324", "status": "ACTIVE"}, {"id": "30729", "name": "MALLETHULA RAMESH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9652647714", "status": "ACTIVE"}, {"id": "30730", "name": "JADI VINOD KUMAR", "designation": "Driver", "doj": "25-09-2025", "mobile": "8978680591", "status": "ACTIVE"}, {"id": "30731", "name": "METHUKU SURESH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9948266765", "status": "ACTIVE"}, {"id": "30732", "name": "PEDDIGARI REMESH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9989737440", "status": "ACTIVE"}, {"id": "30733", "name": "VUKANTI JITHENDAR REDDY", "designation": "Driver", "doj": "25-09-2025", "mobile": "8142275596", "status": "ACTIVE"}, {"id": "30734", "name": "RANGISHETTI SHARATH BABU", "designation": "Driver", "doj": "25-09-2025", "mobile": "9533388340", "status": "ACTIVE"}, {"id": "30735", "name": "GANGADHARA NAGARAJU", "designation": "Driver", "doj": "25-09-2025", "mobile": "9948255443", "status": "ACTIVE"}, {"id": "30736", "name": "MOHAMMAD SHARIF", "designation": "Driver", "doj": "25-09-2025", "mobile": "9849754571", "status": "IN-ACTIVE"}, {"id": "30737", "name": "KOLA BHANUCHANDAR", "designation": "Driver", "doj": "25-09-2025", "mobile": "8897952420", "status": "ACTIVE"}, {"id": "30738", "name": "ERUGURALA RAJ KUMAR", "designation": "Driver", "doj": "25-09-2025", "mobile": "9704118468", "status": "ACCIDENT"}, {"id": "30739", "name": "VELPULA SRINIVAS", "designation": "Driver", "doj": "25-09-2025", "mobile": "7337365436", "status": "IN-ACTIVE"}, {"id": "30740", "name": "SANEVENI NAGARAJU", "designation": "Driver", "doj": "25-09-2025", "mobile": "9666745767", "status": "IN-ACTIVE"}, {"id": "30741", "name": "JANGA RAJASHEKAR", "designation": "Driver", "doj": "25-09-2025", "mobile": "6302067384", "status": "IN-ACTIVE"}, {"id": "30742", "name": "UYYALA SURESH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9505268662", "status": "ACCIDENT"}, {"id": "30743", "name": "GUGGILLA RAVI CHANDER", "designation": "Driver", "doj": "25-09-2025", "mobile": "9010906655", "status": "ACTIVE"}, {"id": "30744", "name": "JAGIRI SAMPATH", "designation": "Driver", "doj": "25-09-2025", "mobile": "9949444615", "status": "IN-ACTIVE"}, {"id": "30745", "name": "PALLE SRINIVAS", "designation": "Driver", "doj": "25-09-2025", "mobile": "7386844652", "status": "IN-ACTIVE"}, {"id": "30746", "name": "MOHAMMED KHAJA NIZAMUDDIN", "designation": "Driver", "doj": "25-09-2025", "mobile": "9030540399", "status": "IN-ACTIVE"}, {"id": "30747", "name": "ASODA THIRUPATHI", "designation": "Driver", "doj": "25-09-2025", "mobile": "8247850320", "status": "IN-ACTIVE"}, {"id": "30748", "name": "KOLANOORU MUNINDAR", "designation": "Shunting Driver", "doj": "01-10-2025", "mobile": "9440451113", "status": "ACTIVE"}, {"id": "30749", "name": "BATTULA SRINIVAS", "designation": "Driver", "doj": "29-10-2025", "mobile": "7893547377", "status": "ACTIVE"}, {"id": "30750", "name": "VARIKUPPALA SIDDARTHA", "designation": "Shunting Driver", "doj": "01-12-2025", "mobile": "9100966525", "status": "IN-ACTIVE"}, {"id": "30751", "name": "THODETI SRINIVAS", "designation": "Driver", "doj": "03-12-2025", "mobile": "9963579363", "status": "IN-ACTIVE"}, {"id": "30752", "name": "GUGULOTHU RAMESH NAYAK", "designation": "Driver", "doj": "03-12-2025", "mobile": "8185891732", "status": "ACTIVE"}, {"id": "30753", "name": "KALVALA SRINIVAS", "designation": "Driver", "doj": "03-12-2025", "mobile": "9281010468", "status": "ACTIVE"}, {"id": "30754", "name": "DUMALA RAMESH", "designation": "Driver", "doj": "03-12-2025", "mobile": "9390831833", "status": "ACTIVE"}, {"id": "30755", "name": "MUTHYAM SAI CHARAN", "designation": "Driver", "doj": "03-12-2025", "mobile": "9553409496", "status": "ACTIVE"}, {"id": "30756", "name": "SOMISHETTI RAJ KUMAR", "designation": "Driver", "doj": "03-12-2025", "mobile": "8885950727", "status": "IN-ACTIVE"}, {"id": "30757", "name": "KOLIPAKA VINAY", "designation": "Driver", "doj": "03-12-2025", "mobile": "7989404491", "status": "ACTIVE"}, {"id": "30758", "name": "BANDARI SURESH", "designation": "Driver", "doj": "03-12-2025", "mobile": "9989126229", "status": "ACTIVE"}, {"id": "30759", "name": "KONETI SAI KUMAR", "designation": "Driver", "doj": "03-12-2025", "mobile": "9014364391", "status": "ACTIVE"}, {"id": "30760", "name": "KALAVENI ANIL", "designation": "Driver", "doj": "03-12-2025", "mobile": "8897938499", "status": "ACTIVE"}, {"id": "30761", "name": "THARALLA KISHOR", "designation": "Driver", "doj": "03-12-2025", "mobile": "9177658414", "status": "ACTIVE"}, {"id": "30762", "name": "THOTA RANJITH", "designation": "Driver", "doj": "03-12-2025", "mobile": "9100497500", "status": "ACCIDENT"}, {"id": "30763", "name": "BONAGIRI THIRUPATHI", "designation": "Driver", "doj": "03-12-2025", "mobile": "8464938414", "status": "IN-ACTIVE"}, {"id": "30764", "name": "SHYAMKUMAR RAJAIAH ARIKILLA", "designation": "Shunting Driver", "doj": "03-12-2025", "mobile": "8208822672", "status": "ACTIVE"}, {"id": "30765", "name": "KANAVENI HARISH", "designation": "Shunting Driver", "doj": "03-12-2025", "mobile": "6281345041", "status": "ACTIVE"}, {"id": "30766", "name": "MULKALA JEEVAN", "designation": "Driver", "doj": "02-12-2025", "mobile": "9704297208", "status": "IN-ACTIVE"}, {"id": "30767", "name": "KALVA MAHESH", "designation": "Driver", "doj": "04-02-2026", "mobile": "8686812199", "status": "ACTIVE"}, {"id": "30768", "name": "JAKKULA SHIVA VISHNU", "designation": "Shunting Driver", "doj": "04-02-2026", "mobile": "8328255993", "status": "IN-ACTIVE"}, {"id": "30769", "name": "BOGAM ARAVIND", "designation": "Driver", "doj": "18-02-2026", "mobile": "9000971585", "status": "ACTIVE"}, {"id": "30770", "name": "MOHAMMED MASOOD ALI", "designation": "Driver", "doj": "18-02-2026", "mobile": "9849512591", "status": "ACTIVE"}, {"id": "30771", "name": "GONDA SRIKANTH", "designation": "Driver", "doj": "18-02-2026", "mobile": "9182550140", "status": "ACTIVE"}, {"id": "30772", "name": "VARIKUPPALA RAMESH", "designation": "Driver", "doj": "18-02-2026", "mobile": "9849457323", "status": "ACTIVE"}, {"id": "30773", "name": "PENTA SURESH", "designation": "Driver", "doj": "18-02-2026", "mobile": "8309058901", "status": "ACTIVE"}, {"id": "30774", "name": "DAMMAYYAGARI BHOOPATHI", "designation": "Driver", "doj": "18-02-2026", "mobile": "8985653173", "status": "IN-ACTIVE"}, {"id": "30775", "name": "OLLALA MAHESH", "designation": "Driver", "doj": "18-02-2026", "mobile": "9505118053", "status": "ACTIVE"}, {"id": "30776", "name": "GUJJETI SRINIVAS", "designation": "Driver", "doj": "18-02-2026", "mobile": "9440065358", "status": "ACTIVE"}, {"id": "30777", "name": "EDUNOORI SHRAVAN", "designation": "Driver", "doj": "18-02-2026", "mobile": "7386405212", "status": "ACTIVE"}, {"id": "30778", "name": "CHILUMULA DELEEP KUMAR", "designation": "Driver", "doj": "18-02-2026", "mobile": "9014690109", "status": "ACTIVE"}, {"id": "30779", "name": "RATHANAM SHYAM SUNDER", "designation": "Driver", "doj": "18-02-2026", "mobile": "6302960362", "status": "ACTIVE"}, {"id": "30780", "name": "BATTU SAGAR", "designation": "Driver", "doj": "18-02-2026", "mobile": "9000514139", "status": "IN-ACTIVE"}, {"id": "30781", "name": "MARA LAXMI NARAYANA", "designation": "Driver", "doj": "18-02-2026", "mobile": "9701678487", "status": "ACTIVE"}, {"id": "30782", "name": "NALLAPU SUDHAKAR", "designation": "Driver", "doj": "18-02-2026", "mobile": "9866507310", "status": "IN-ACTIVE"}, {"id": "30783", "name": "BOLAVENA SAGAR", "designation": "Driver", "doj": "18-02-2026", "mobile": "9618176544", "status": "ACTIVE"}, {"id": "30784", "name": "PALLERLA SHEKAR", "designation": "Driver", "doj": "18-02-2026", "mobile": "8074049774", "status": "IN-ACTIVE"}, {"id": "30785", "name": "MITTAPALLY MAHENDER", "designation": "Driver", "doj": "18-02-2026", "mobile": "9959905377", "status": "IN-ACTIVE"}, {"id": "30786", "name": "MOHAMMAD IMRAN", "designation": "Driver", "doj": "18-02-2026", "mobile": "9701883829", "status": "ACTIVE"}, {"id": "30787", "name": "SYED AFZAL", "designation": "Driver", "doj": "18-02-2026", "mobile": "9100175118", "status": "ACTIVE"}, {"id": "30788", "name": "MOHAMMAD AHMED PASHA", "designation": "Driver", "doj": "18-02-2026", "mobile": "9441405319", "status": "ACTIVE"}, {"id": "30789", "name": "MOHAMMED SHAHBAZ ALI", "designation": "Driver", "doj": "18-02-2026", "mobile": "7013674840", "status": "ACTIVE"}, {"id": "30790", "name": "CHUKKALA PRASHANTH", "designation": "Driver", "doj": "18-02-2026", "mobile": "9550516220", "status": "IN-ACTIVE"}, {"id": "30791", "name": "GAJJELA SRIMAN", "designation": "Driver", "doj": "18-02-2026", "mobile": "9676952335", "status": "ACTIVE"}, {"id": "30792", "name": "GAJULA PAVAN KALYAN", "designation": "Driver", "doj": "18-02-2026", "mobile": "7337437780", "status": "ACTIVE"}, {"id": "30793", "name": "SHAIK ADIL", "designation": "Driver", "doj": "18-02-2026", "mobile": "8008007318", "status": "ACTIVE"}, {"id": "30794", "name": "BANDI SRINIVAS", "designation": "Driver", "doj": "18-02-2026", "mobile": "9492661078", "status": "ACCIDENT"}, {"id": "30795", "name": "CHITYALA HAREESH", "designation": "Driver", "doj": "18-02-2026", "mobile": "8978271792", "status": "IN-ACTIVE"}, {"id": "30796", "name": "KATKAM SAIRAM", "designation": "Driver", "doj": "09-03-2026", "mobile": "8106571106", "status": "ACTIVE"}, {"id": "30797", "name": "BANDARI PAVANKALYAN", "designation": "Driver", "doj": "09-03-2026", "mobile": "8978643532", "status": "ACTIVE"}, {"id": "30798", "name": "POTHARAVENA PRAVEEN", "designation": "Driver", "doj": "09-03-2026", "mobile": "9515321358", "status": "ACTIVE"}, {"id": "30799", "name": "BOINI AJAY", "designation": "Driver", "doj": "09-03-2026", "mobile": "8008626219", "status": "ACTIVE"}, {"id": "30800", "name": "SHAKE RIYAZ", "designation": "Driver", "doj": "09-03-2026", "mobile": "7207231162", "status": "ACTIVE"}, {"id": "30801", "name": "ILAVENI SANTHOSH", "designation": "Driver", "doj": "09-03-2026", "mobile": "9652861125", "status": "ACTIVE"}, {"id": "30802", "name": "PADALA ABHISHEK", "designation": "Driver", "doj": "09-03-2026", "mobile": "7981749763", "status": "ACTIVE"}, {"id": "30803", "name": "ENNAM ANIL", "designation": "Driver", "doj": "09-03-2026", "mobile": "7661077214", "status": "ACTIVE"}, {"id": "30804", "name": "PALLAPU SUDHAKAR", "designation": "Driver", "doj": "09-03-2026", "mobile": "6301440939", "status": "ACTIVE"}, {"id": "30805", "name": "MUSKU ANJANEYULU", "designation": "Driver", "doj": "09-03-2026", "mobile": "9177684444", "status": "IN-ACTIVE"}, {"id": "30806", "name": "RODDA AJAY KUMAR", "designation": "Driver", "doj": "09-03-2026", "mobile": "7989335658", "status": "ACTIVE"}, {"id": "30807", "name": "SHANIGARAM RAMESH", "designation": "Driver", "doj": "09-03-2026", "mobile": "8008317950", "status": "ACTIVE"}, {"id": "30808", "name": "AKULA SHIVA NARAYANA", "designation": "Driver", "doj": "09-03-2026", "mobile": "9494730767", "status": "IN-ACTIVE"}, {"id": "30809", "name": "KALWA ANIL KUMAR", "designation": "Driver", "doj": "09-03-2026", "mobile": "7207230815", "status": "ACTIVE"}, {"id": "30810", "name": "ABDUL KABEER PASHA", "designation": "Driver", "doj": "15-04-2026", "mobile": "9949407250", "status": "ACTIVE"}, {"id": "30811", "name": "JUMBIDI NAVEEN", "designation": "Driver", "doj": "15-04-2026", "mobile": "7337521633", "status": "ACTIVE"}, {"id": "30812", "name": "SALENDRA PREM SAI", "designation": "Driver", "doj": "15-04-2026", "mobile": "9515881370", "status": "ACTIVE"}, {"id": "30813", "name": "AZMEERA GANGASWAMY", "designation": "Driver", "doj": "15-04-2026", "mobile": "7286002904", "status": "ACTIVE"}, {"id": "30814", "name": "SAMANTHULA HARISH", "designation": "Driver", "doj": "15-04-2026", "mobile": "9100587385", "status": "ACTIVE"}, {"id": "30815", "name": "GIKURU SRINIVAS", "designation": "Driver", "doj": "15-04-2026", "mobile": "9705738170", "status": "ACTIVE"}, {"id": "30816", "name": "MOHAMMED RAHEEM KHAN", "designation": "Driver", "doj": "15-04-2026", "mobile": "9908394605", "status": "IN-ACTIVE"}, {"id": "30817", "name": "MOHAMMED ABDUL KHALEED", "designation": "Driver", "doj": "15-04-2026", "mobile": "9666027290", "status": "IN-ACTIVE"}, {"id": "30818", "name": "MOHAMMAD RANAR PASHA", "designation": "Driver", "doj": "15-04-2026", "mobile": "8790251936", "status": "ACTIVE"}, {"id": "30819", "name": "MOHAMMAD ZAFFARUDDIN", "designation": "Driver", "doj": "15-04-2026", "mobile": "9052331963", "status": "ACTIVE"}, {"id": "30820", "name": "BOINI DILEEP", "designation": "Driver", "doj": "15-04-2026", "mobile": "8897767601", "status": "ACTIVE"}, {"id": "30821", "name": "GOPALA SRINIVAS", "designation": "Driver", "doj": "15-04-2026", "mobile": "9666662697", "status": "ACTIVE"}, {"id": "30822", "name": "PUNNAM RAMESH BABU", "designation": "Driver", "doj": "15-04-2026", "mobile": "9542817561", "status": "ACTIVE"}, {"id": "30823", "name": "KALVALA NETHAJI", "designation": "Shunting Driver", "doj": "01-04-2026", "mobile": "9603208290", "status": "IN-ACTIVE"}, {"id": "30824", "name": "SWARGAM SHASHIKIRAN", "designation": "Shunting Driver", "doj": "22-04-2026", "mobile": "6302037372", "status": "IN-ACTIVE"}, {"id": "30825", "name": "MADDI MURALI", "designation": "Shunting Driver", "doj": "22-04-2026", "mobile": "9703674114", "status": "IN-ACTIVE"}, {"id": "30831", "name": "A Venkatswamy", "designation": "Driver", "doj": "", "mobile": "9866933575", "status": "ACTIVE"}, {"id": "30837", "name": "ANUGUL AJAY", "designation": "#VALUE!", "doj": "", "mobile": "9493188016", "status": "ACTIVE"}];
+
+function bucket(status){
+  const s = (status||'').toUpperCase().trim();
+  if (s === 'ACTIVE') return 'active';
+  if (s === 'IN-ACTIVE') return 'inactive';
+  if (s === 'TERMINATE' || s === 'RESIGNED') return 'terminated';
+  return 'others';
+}
+
+const TABS = [
+  {key:'all', label:'All'},
+  {key:'active', label:'Active'},
+  {key:'inactive', label:'In-Active'},
+  {key:'terminated', label:'Terminated'},
+  {key:'others', label:'Others'}
+];
+
+const counts = {all: DRIVERS.length, active:0, inactive:0, terminated:0, others:0};
+DRIVERS.forEach(d => { counts[bucket(d.status)]++; });
+
+let currentTab = 'all';
+let query = '';
+
+const tabsEl = document.getElementById('tabs');
+const listEl = document.getElementById('list');
+const countRowEl = document.getElementById('countRow');
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+
+function renderTabs(){
+  tabsEl.innerHTML = TABS.map(t => `
+    <button class="tab ${t.key===currentTab?'active':''}" data-key="${t.key}">
+      ${t.label} <span class="n">${counts[t.key]}</span>
+    </button>
+  `).join('');
+  tabsEl.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      currentTab = btn.dataset.key;
+      renderTabs();
+      renderList();
+    });
+  });
+}
+
+function initials(name){
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if(parts.length===0) return '?';
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[1][0]).toUpperCase();
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderList(){
+  const q = query.trim().toLowerCase();
+  let filtered = DRIVERS.filter(d => currentTab==='all' || bucket(d.status)===currentTab);
+  if(q){
+    filtered = filtered.filter(d =>
+      (d.name||'').toLowerCase().includes(q) ||
+      (d.mobile||'').includes(q) ||
+      (d.id||'').toLowerCase().includes(q)
+    );
+  }
+
+  countRowEl.textContent = `${filtered.length} driver${filtered.length!==1?'s':''}`;
+
+  if(filtered.length===0){
+    listEl.innerHTML = `
+      <div class="empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <p>No drivers match your search.</p>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(d => {
+    const b = bucket(d.status);
+    return `
+    <div class="card">
+      <div class="avatar">${initials(d.name)}</div>
+      <div class="info">
+        <div class="name">${escapeHtml(d.name)}</div>
+        <div class="meta">
+          <span class="mob">${escapeHtml(d.mobile)}</span>
+          <span>&middot; ID ${escapeHtml(d.id)}</span>
+          <span class="badge ${b}">${escapeHtml(d.status)}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="call-btn" href="tel:${escapeHtml(d.mobile)}" title="Call ${escapeHtml(d.name)}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+        </a>
+        <a class="whatsapp-btn" href="https://wa.me/91${escapeHtml(d.mobile)}" target="_blank" rel="noopener" title="WhatsApp ${escapeHtml(d.name)}">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.001 2C6.478 2 2 6.477 2 12c0 1.986.579 3.837 1.578 5.396L2 22l4.735-1.542A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.524 2 12.001 2zm0 18.222a8.19 8.19 0 01-4.362-1.263l-.313-.185-2.803.913.913-2.746-.204-.32A8.194 8.194 0 013.778 12c0-4.535 3.689-8.222 8.223-8.222 4.535 0 8.222 3.687 8.222 8.222 0 4.534-3.687 8.222-8.222 8.222z"/></svg>
+        </a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+searchInput.addEventListener('input', (e)=>{
+  query = e.target.value;
+  clearBtn.classList.toggle('show', query.length>0);
+  renderList();
+});
+clearBtn.addEventListener('click', ()=>{
+  searchInput.value='';
+  query='';
+  clearBtn.classList.remove('show');
+  searchInput.focus();
+  renderList();
+});
+
+renderTabs();
+renderList();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
